@@ -1,4 +1,4 @@
-import telebot
+iimport telebot
 from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton, ReplyKeyboardMarkup, KeyboardButton, ForceReply
 import requests
 import random
@@ -25,7 +25,7 @@ if not VIETUSER_API_TOKEN:
 bot = telebot.TeleBot(BOT_TOKEN)
 app = Flask(__name__)
 
-ADMIN_ID = None 
+ADMIN_ID = 7799423428
 
 def get_today():
     return datetime.now().strftime("%Y-%m-%d")
@@ -333,20 +333,14 @@ def upload_to_imgur(file_id):
 # ================= GIAO DIỆN CHUNG =================
 @bot.message_handler(commands=['start'])
 def send_welcome(message):
-    global ADMIN_ID
     chat_id = message.chat.id
-    try:
-        res = requests.get(FIREBASE_URL + "admin_id.json")
-        saved_admin = res.json()
-    except: saved_admin = None
 
-    if saved_admin is None:
-        requests.put(FIREBASE_URL + "admin_id.json", json=chat_id)
-        ADMIN_ID = chat_id
-        bot.send_message(chat_id, "👑 Bạn là ADMIN đầu tiên!\nBấm nút bên dưới.", reply_markup=admin_main_menu())
-        return
-    
-    ADMIN_ID = saved_admin
+    # UID admin mặc định, không tự động cấp quyền admin cho người dùng đầu tiên.
+    try:
+        requests.put(FIREBASE_URL + "admin_id.json", json=ADMIN_ID, timeout=10)
+    except requests.RequestException as exc:
+        print(f"Không thể lưu admin_id lên Firebase: {exc}")
+
     if chat_id == ADMIN_ID:
         bot.send_message(chat_id, "Chào Admin! Bấm nút bên dưới để quản lý.", reply_markup=admin_main_menu())
     else:
